@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+uploads
+uploads_test
+.pytest_cache
+uvicorn.log
+smoke.sh
+.env

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitMindFlows vs Easy Gym Software — Feature Audit Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --mid: #f59e0b;
+      --mid-bg: rgba(245, 158, 11, 0.14);
+      --pend: #ef4444;
+      --pend-bg: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 32px 20px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .meta { text-align: right; font-size: 13px; color: var(--muted); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 32px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bar-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 28px;
+    }
+    .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #0b1220; margin: 10px 0; }
+    .bar-ok { background: var(--ok); }
+    .bar-mid { background: var(--mid); }
+    .bar-pend { background: var(--pend); }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .section-title { font-size: 18px; margin: 28px 0 12px; font-weight: 700; }
+    .table-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: rgba(15, 23, 42, 0.55); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-mid { background: var(--mid-bg); color: var(--mid); }
+    .b-pend { background: var(--pend-bg); color: var(--pend); }
+    .b-info { background: var(--info-bg); color: var(--info); }
+    code { background: rgba(15, 23, 42, 0.7); padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e2e8f0; }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 24px; }
+    .note-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .note-box h3 { margin: 0 0 8px; font-size: 15px; }
+    .note-box ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+    .note-box li { margin-bottom: 6px; }
+    @media print {
+      body { background: #fff; color: #0f172a; padding: 0; }
+      .kpi, .bar-wrap, .table-card, .note-box { background: #fff; border-color: #cbd5e1; }
+      th { background: #f1f5f9; color: #334155; }
+      .sub, .meta, .kpi-label, .kpi-sub, .legend, .note-box ul { color: #475569; }
+      code { background: #f1f5f9; color: #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>FitMindFlows — Feature &amp; Gap Audit Report</h1>
+        <div class="sub">Comparison against the 21-page <strong>Easy Gym Software</strong> specification PDF</div>
+      </div>
+      <div class="meta">
+        <div><strong>Audit Date:</strong> 24 Dec 2026</div>
+        <div><strong>Codebase:</strong> <code>d:\gym\gym</code></div>
+        <div><strong>Overall Readiness:</strong> 65.4% (Core + Partial)</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total Feature Areas</div>
+        <div class="kpi-val">26</div>
+        <div class="kpi-sub">Extracted across pages 01–21</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Implemented</div>
+        <div class="kpi-val" style="color: var(--ok);">11</div>
+        <div class="kpi-sub">42.3% — Production ready</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Midway / Partial</div>
+        <div class="kpi-val" style="color: var(--mid);">6</div>
+        <div class="kpi-sub">23.1% — Core built, extras pending</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pending / Missing</div>
+        <div class="kpi-val" style="color: var(--pend);">9</div>
+        <div class="kpi-sub">34.6% — Not yet built</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Broken Modules</div>
+        <div class="kpi-val" style="color: var(--info);">0</div>
+        <div class="kpi-sub">All tested routes &amp; builds passing</div>
+      </div>
+    </div>
+
+    <div class="bar-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+        <span>Implementation Coverage Breakdown</span>
+        <span>11 Implemented · 6 Midway · 9 Pending · 0 Broken</span>
+      </div>
+      <div class="bar">
+        <div class="bar-ok" style="width: 42.3%;"></div>
+        <div class="bar-mid" style="width: 23.1%;"></div>
+        <div class="bar-pend" style="width: 34.6%;"></div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--ok);"></span>Implemented (42.3%)</span>
+        <span><span class="dot" style="background:var(--mid);"></span>Midway / Partial (23.1%)</span>
+        <span><span class="dot" style="background:var(--pend);"></span>Pending / Missing (34.6%)</span>
+      </div>
+    </div>
+
+    <div class="section-title">Detailed Feature-by-Feature Audit (Pages 01–21)</div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px;">PDF Pg</th>
+            <th style="width:230px;">Feature / Module</th>
+            <th style="width:120px;">Status</th>
+            <th>What Is Built in FitMindFlows</th>
+            <th>Missing / Pending for Client</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>01, 11</td>
+            <td><strong>Biometric Hardware Integration</strong><br><span class="sub">eSSL X990, ZKTeco F18 / SpeedFace</span></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>QR code + manual front-desk check-in (<code>/admin/checkin</code>) with automatic expiry denial.</td>
+            <td>No biometric device SDK/push-API sync, fingerprint/face enrollment, or turnstile relay control.</td>
+          </tr>
+          <tr>
+            <td>01</td>
+            <td><strong>Expiry Access Control &amp; Auto-Restore</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Check-in blocks expired memberships; online Razorpay &amp; offline POS renewals immediately restore active status.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>01, 02</td>
+            <td><strong>Automated Renewal &amp; Churn Reminders</strong><br><span class="sub">7/5/4/3/2/1d WhatsApp &amp; Email</span></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td><code>/admin/crm</code> has Renewal Pipeline (&le;7d &amp; expired &le;30d), 7/14/30d Churn Radar, Message Templates, and 1-click WhatsApp links.</td>
+            <td>Scheduled cron to auto-send Meta WhatsApp Business messages without staff clicking.</td>
+          </tr>
+          <tr>
+            <td>02</td>
+            <td><strong>Revenue-at-Stake &amp; AI Brief</strong></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td>Daily action lists in <code>/admin/crm</code> (At-risk, Follow-ups due/overdue, Renewals, Pending Check-ins).</td>
+            <td>₹ revenue-at-stake calculation per action bucket &amp; feedback-recovery (1–2 star) triggers.</td>
+          </tr>
+          <tr>
+            <td>03</td>
+            <td><strong>Daily Overview Dashboard &amp; Reports</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td><code>/admin</code> Dashboard &amp; <code>/admin/reports</code> (Revenue, Leads, Attendance, Retention) with date filters &amp; charts.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>03, 09</td>
+            <td><strong>Expenses &amp; Profit / Loss</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Revenue &amp; collections are tracked across memberships, PT, and POS.</td>
+            <td>No Expense entry module, expense categories, or Net Profit/Loss statement.</td>
+          </tr>
+          <tr>
+            <td>03, 09</td>
+            <td><strong>Locker Inventory &amp; Rentals</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>POS supports selling <code>locker</code> items as a product category.</td>
+            <td>No locker map (vacant/occupied/maintenance), locker size/number assignment, or recurring rental dues.</td>
+          </tr>
+          <tr>
+            <td>04</td>
+            <td><strong>Enquiries, Walk-ins &amp; Follow-up CRM</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td><code>/admin/leads</code> Kanban &amp; List, stage tracking, staff assignment, follow-up dates, notes, call/WhatsApp/email, plus Today's Follow-up Queue.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>04, 15</td>
+            <td><strong>Meta/Google Lead Webhooks &amp; Excel Import</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Website enquiry forms &amp; manual lead creation work; CSV export works.</td>
+            <td>Direct Meta/Facebook/Instagram Lead Ad webhooks and bulk Excel/CSV import wizard for leads/members.</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td><strong>Member Database &amp; 360 Profile</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td><code>/admin/members</code> &amp; <code>/admin/members/[id]</code> with Profile, Subscriptions, Payments, Attendance, CRM Goals, PAR-Q/Waiver, Injuries, Tags, Coach.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td><strong>Membership Freeze / Unfreeze</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Admin 7-day freeze/unfreeze &amp; member self-service freeze; automatically extends <code>end_date</code> and logs activity.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td><strong>Branch / Member Transfer &amp; Freeze Fee</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Multi-branch assignment on user/subscription exists.</td>
+            <td>No UI workflow for Branch A &rarr; Branch B transfer, Member A &rarr; Member B transfer, or optional freeze fee billing.</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td><strong>Body Measurements, PRs &amp; Timeline</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Full BCA &amp; tape measurements, Before/Latest transformation photo comparison, Strength PRs (e1RM), and unified activity timeline.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td><strong>Branded Progress PDF &amp; Family Billing</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>On-screen tables &amp; comparisons exist.</td>
+            <td>No downloadable branded Progress PDF and no Family/Couple/Corporate dependent billing ("One payer, individual profiles").</td>
+          </tr>
+          <tr>
+            <td>07</td>
+            <td><strong>Plans, Coupons, Billing &amp; Invoices</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Flexible plans, Razorpay online checkout + webhooks, offline POS sales, coupons, invoice numbering, and refunds.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>07</td>
+            <td><strong>PT Packages &amp; Session Burn-down</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Create PT packages, assign trainer, track sessions used/left, 1-click session burn-down, and weekly coach check-ins.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>07</td>
+            <td><strong>Split Payments, Instalments &amp; Loyalty Points</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Single-method payments &amp; referral bonus days are implemented.</td>
+            <td>No split-payment/EMI balance tracking, staff discount-limit controls, or purchase-based Loyalty/Reward points.</td>
+          </tr>
+          <tr>
+            <td>08</td>
+            <td><strong>Workout &amp; Diet Plans + Member Portal</strong></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td>Workout/Diet plan builders, assignment, and member portal views (<code>/account/plans</code>, <code>/account/coaching</code>).</td>
+            <td>No 498 preloaded exercises with YouTube demos, 585 preloaded diet items, or branded PDF plan export.</td>
+          </tr>
+          <tr>
+            <td>09</td>
+            <td><strong>In-Gym Retail POS (Supplements &amp; Merch)</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Product catalog, stock qty tracking, atomic stock decrement on sale, POS invoices, and member timeline logging.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><strong>Owner CRM Analytics &amp; Staff Scorecards</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Est. MRR, LTV, Retention/Churn %, Goal distribution, Sales Rep Leaderboard, and Trainer Scorecard in <code>/admin/crm</code>.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><strong>Staff Targets, PT Commissions &amp; Payroll</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Trainer sessions delivered &amp; sales conversions are counted in analytics.</td>
+            <td>No configurable daily targets, OTP-verified PT commission payout rules, or salary/payslip payroll module.</td>
+          </tr>
+          <tr>
+            <td>11</td>
+            <td><strong>Sports Academy &amp; Attendance Heatmaps</strong></td>
+            <td><span class="badge b-pend">Pending</span></td>
+            <td>Group class templates/sessions, bookings, and daily attendance counts exist.</td>
+            <td>No hourly attendance heatmap chart and no Sports Academy module (tournaments, grounds, match schedules).</td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td><strong>WhatsApp Business API &amp; Channel Config</strong></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td>SMTP Email, MSG91/Twilio SMS, Message Templates, and <code>wa.me</code> click-to-chat links work.</td>
+            <td>No official Meta WhatsApp Business Cloud API integration for automated/bulk delivery.</td>
+          </tr>
+          <tr>
+            <td>13</td>
+            <td><strong>Excel (.xlsx) &amp; Tally Integration</strong></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td>Admin-only CSV exports work across all resources and reports.</td>
+            <td>No native <code>.xlsx</code> formatting or Tally accounting export/sync.</td>
+          </tr>
+          <tr>
+            <td>14</td>
+            <td><strong>160+ Agentic Automations Engine</strong></td>
+            <td><span class="badge b-mid">Midway</span></td>
+            <td>Scheduled background jobs run session generation, scheduled blog publishing, and subscription expiry.</td>
+            <td>No visual 160+ rule builder (Trigger &rarr; Logic &rarr; Action) with Meta template mapping.</td>
+          </tr>
+          <tr>
+            <td>19, 20</td>
+            <td><strong>Public Gym Website, CMS &amp; Multi-Branch</strong></td>
+            <td><span class="badge b-ok">Implemented</span></td>
+            <td>Full Next.js public site, CMS page builder, blog, SEO redirects, and branch-scoped RBAC.</td>
+            <td>24/7 AI WhatsApp Receptionist bot (Page 20) and Enterprise side-by-side branch comparison view (Page 19) are pending.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes-grid">
+      <div class="note-box">
+        <h3>System Health &amp; Verification</h3>
+        <ul>
+          <li><strong>Broken Modules:</strong> 0 detected.</li>
+          <li><strong>Backend Test Suite:</strong> 22/22 CRM &amp; RBAC tests passing (<code>pytest</code>).</li>
+          <li><strong>Frontend Build Check:</strong> TypeScript check (<code>tsc --noEmit</code>) passing with 0 errors.</li>
+          <li><strong>Live Servers:</strong> FastAPI (<code>:8000</code>) &amp; Next.js (<code>:3000</code>) verified HTTP 200.</li>
+        </ul>
+      </div>
+      <div class="note-box">
+        <h3>Recommended Talking Points for Client</h3>
+        <ul>
+          <li><strong>Core Gym + Bodybuilding CRM is Complete:</strong> Leads, Member 360, BCA/PRs, PT Packages, Coach Check-ins, Retail POS, Renewals, Churn Radar, Online/Offline Billing, and Public Website are all live.</li>
+          <li><strong>Quick Wins (Midway items):</strong> Wiring Meta WhatsApp Cloud API, adding a CSV/Excel bulk import wizard, and adding branded PDF exports for progress/plans will close most operational gaps fast.</li>
+          <li><strong>Specialized Add-ons (Pending items):</strong> Biometric hardware (ZKTeco/eSSL), Payroll/Commissions, Lockers/Expenses, Family Billing, and Sports Academy should be scoped as separate add-on milestones if the client needs them.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

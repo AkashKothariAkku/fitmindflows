@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*.local
+scripts/audit-shots/
+audit-*.json
+audit-*.log
+.next-*

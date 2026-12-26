@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+body { @apply bg-white text-ink-900 antialiased; }
+html[data-theme="dark"] body { @apply bg-ink-900 text-ink-100; }
+
+/* Public-site dark surface. Applied on the (site) and (auth)/account wrappers only so /admin keeps its own look. */
+.surface-dark { --fg: 255 255 255; --s9: 11 11 12; --s8: 20 20 22; --s7: 29 29 32; --s6: 42 42 46; @apply bg-ink-900 text-white; }
+.surface-dark ::selection { background: #f99c00; color: #0b0b0c; }
+.surface-dark select option { background-color: rgb(var(--s8)); color: rgb(var(--fg)); }
+
+/* Minimal studio surfaces inspired by Trackonweb */
+.soft-grid-bg {
+  background-image: radial-gradient(rgba(249, 156, 0, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.studio-card {
+  background-color: rgb(var(--s8));
+  border: 1px solid rgb(var(--fg) / 0.1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(12, 30, 60, 0.08);
+}
+.studio-card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.studio-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(249, 156, 0, 0.5);
+  box-shadow: 0 16px 36px -14px rgba(249, 156, 0, 0.18);
+}
+
+/* ---- Theme: dark is the default. `data-site-theme` is set on <html> by the inline script in layout.tsx before first paint. ---- */
+html[data-site-theme="dark"] { color-scheme: dark; }
+html[data-site-theme="light"] { color-scheme: light; }
+html[data-site-theme="light"] .surface-dark { --fg: 11 11 12; --s9: 255 255 255; --s8: 245 245 247; --s7: 236 236 239; --s6: 224 224 228; }
+/* Amber and status colours darkened for AA on light surfaces (amber #f99c00 is ~2:1 on white). Backgrounds keep the brand amber. */
+html[data-site-theme="light"] .surface-dark :is(.text-brand, .eyebrow, .hover\:text-brand:hover, .focus-visible\:text-brand:focus-visible, .group:hover .group-hover\:text-brand, .prose-fmf a) { color: #8f4600; }
+html[data-site-theme="light"] .surface-dark .hover\:text-ink:hover { color: #0b0b0c; }
+html[data-site-theme="light"] .surface-dark .text-emerald-400 { color: #065f46; }
+html[data-site-theme="light"] .surface-dark .text-red-400 { color: #b91c1c; }
+html[data-site-theme="light"] .surface-dark .bg-brand\/15,
+html[data-site-theme="light"] .surface-dark .bg-brand\/10 { background-color: rgb(249 156 0 / 0.16); }
+html[data-site-theme="light"] .surface-dark .glass { background-color: rgb(255 255 255 / 0.85); border-color: rgb(11 11 12 / 0.1); box-shadow: 0 10px 40px -20px rgb(11 11 12 / 0.25); }
+html[data-site-theme="light"] .surface-dark .card-dark { background-color: #fff; box-shadow: 0 1px 2px rgb(11 11 12 / 0.05); }
+html[data-site-theme="light"] .surface-dark .card-dark:hover { background-color: #fff; }
+html[data-site-theme="light"] .surface-dark ::selection { background: #f99c00; color: #0b0b0c; }
+html[data-site-theme="light"] .surface-dark .prose-fmf {
+  --tw-prose-body: #2a2a2e; --tw-prose-headings: #0b0b0c; --tw-prose-lead: #4a4a50; --tw-prose-links: #8f4600; --tw-prose-bold: #0b0b0c; --tw-prose-counters: #4a4a50; --tw-prose-bullets: #6b6b70;
+  --tw-prose-hr: #e5e5e7; --tw-prose-quotes: #0b0b0c; --tw-prose-quote-borders: #e5e5e7; --tw-prose-captions: #4a4a50; --tw-prose-code: #0b0b0c; --tw-prose-pre-code: #e5e5e7; --tw-prose-pre-bg: #1d1d20;
+  --tw-prose-th-borders: #d4d4d8; --tw-prose-td-borders: #e5e5e7;
+}
+/* Scroll reveal without JS: a slide-up driven by scroll position where supported (Chrome/Edge 115+); elsewhere content is simply in place.
+   Transform only, never opacity: content is always fully visible/legible (no contrast or LCP side effects) and there is no layout shift. */
+@keyframes fmf-reveal { from { transform: translateY(28px); } to { transform: none; } }
+@supports (animation-timeline: view()) {
+  .reveal { animation: fmf-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none !important; } }
+.theme-when-light { display: none; }
+html[data-site-theme="light"] .theme-when-light { display: inline-block; }
+html[data-site-theme="light"] .theme-when-dark { display: none; }
+
+@layer base {
+  :focus-visible { outline: 2px solid #f99c00; outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+@layer components {
+  .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-16 sm:py-20 lg:py-24; content-visibility: auto; contain-intrinsic-size: auto 720px; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-brand; }
+  .eyebrow::before { content: ""; @apply h-px w-8 bg-brand; }
+  .display { @apply font-display font-bold uppercase leading-[0.95] tracking-tight; }
+  .h-section { @apply font-display text-3xl font-bold uppercase leading-[1.02] tracking-tight sm:text-4xl lg:text-5xl; }
+  .glass { @apply border border-white/10 bg-white/[0.04] backdrop-blur-md; }
+  .card-dark { @apply rounded-2xl border border-white/10 bg-white/[0.04] transition duration-300 hover:border-brand/40 hover:bg-white/[0.07]; }
+  .prose-fmf { @apply prose prose-invert max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl prose-strong:text-white; }
+  .prose-fmf-light { @apply prose max-w-none prose-headings:font-display prose-a:text-brand-700; }
+  .skip-link { @apply absolute left-4 top-0 z-[100] -translate-y-full rounded-b-lg bg-brand px-4 py-2 text-sm font-semibold text-ink transition-transform focus:translate-y-0; }
+  /* text-base (16px), not text-sm (14px): iOS Safari auto-zooms the page when a focused input is under 16px. */
+  .field { @apply w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base text-white placeholder:text-white/55 transition focus:border-brand focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:opacity-50; }
+  .field-light { @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30; }
+}
+@layer utilities {
+  .text-outline { -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.35); color: transparent; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

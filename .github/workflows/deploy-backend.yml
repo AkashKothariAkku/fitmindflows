@@ -1,0 +1,32 @@
+name: Deploy Backend to AWS EC2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "docker-compose.yml"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2 via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/fitmindflows || (sudo mkdir -p /opt/fitmindflows && sudo chown $USER:$USER /opt/fitmindflows && git clone https://github.com/AkashKothariAkku/fitmindflows.git /opt/fitmindflows && cd /opt/fitmindflows)
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose up -d postgres redis
+            docker compose --profile full up -d --build api
+            docker compose --profile full exec -T api alembic upgrade head
+            sleep 3
+            curl -fsS http://127.0.0.1:8000/health
+            echo "Backend deployed successfully!"
