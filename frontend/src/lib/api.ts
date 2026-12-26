@@ -32,7 +32,7 @@ export async function getJson<T>(path: string, opts: { revalidate?: number | fal
   try {
     const res = await fetch(`${API_URL}${path}`, {
       headers: { Accept: "application/json" },
-      next: { revalidate: opts.revalidate ?? 300, tags: opts.tags ?? tagsFor(path) },
+      next: { revalidate: opts.revalidate ?? 5, tags: opts.tags ?? tagsFor(path) },
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return null;
