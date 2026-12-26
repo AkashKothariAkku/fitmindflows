@@ -1,10 +1,13 @@
 import type { Paginated } from "./types";
 
+const IS_PROD = process.env.NODE_ENV === "production";
+const PROD_BACKEND = "http://3.109.200.93:8000/api/v1";
+
 /** Server-side API base (can differ from the browser base inside Docker). */
-export const API_URL = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
-/** Browser-side API base. */
-export const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export const API_URL = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || (process.env.VERCEL ? PROD_BACKEND : "http://localhost:8000/api/v1")).replace(/\/$/, "");
+/** Browser-side API base (relative /api/v1 in production so HTTPS -> HTTP proxy works with zero mixed-content). */
+export const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_API_URL || (IS_PROD ? "/api/v1" : "http://localhost:8000/api/v1")).replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? "https://www.fitmindflows.com" : "http://localhost:3000")).replace(/\/$/, "");
 
 type Q = Record<string, string | number | boolean | undefined | null>;
 export const qs = (q?: Q) => {

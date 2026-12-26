@@ -19,7 +19,8 @@ const nextConfig = {
   },
   /** DB-managed redirects (GET /public/redirects), fetched when the server boots/builds. Failure => no redirects. */
   async redirects() {
-    const api = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+    const fallbackApi = process.env.VERCEL ? "http://3.109.200.93:8000/api/v1" : "http://localhost:8000/api/v1";
+    const api = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || fallbackApi).replace(/\/$/, "");
     try {
       const res = await fetch(`${api}/public/redirects`, { signal: AbortSignal.timeout(4000) });
       if (!res.ok) return [];
@@ -31,6 +32,14 @@ const nextConfig = {
     } catch {
       return [];
     }
+  },
+  async rewrites() {
+    const fallbackOrigin = process.env.VERCEL ? "http://3.109.200.93:8000" : "http://localhost:8000";
+    const backendOrigin = (process.env.API_INTERNAL_URL || fallbackOrigin).replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
+    return [
+      { source: "/api/v1/:path*", destination: `${backendOrigin}/api/v1/:path*` },
+      { source: "/uploads/:path*", destination: `${backendOrigin}/uploads/:path*` },
+    ];
   },
   async headers() {
     return [{
